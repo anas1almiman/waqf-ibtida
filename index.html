@@ -842,6 +842,8 @@ html.dk .qstage img{filter:invert(.92) hue-rotate(180deg) brightness(.95)}
 .tfcur{display:flex;align-items:center;justify-content:space-between;width:100%;margin:10px 0 4px;padding:9px 14px;border-radius:14px;border:1px solid var(--gold3);background:var(--card);color:var(--ink);font:700 15.5px 'Amiri',serif}.tfcur small{font:600 12.5px system-ui,sans-serif;color:var(--em)}
 body.musmode #app .mlines{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #app .mlines .ay{-webkit-tap-highlight-color:transparent}
+#app .mpage .mlines,#app .mpage .mlines *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.mlines .ay.prs{background:rgba(200,162,83,.24);transition:background .15s}
 .mlines .ay.lpd{background:rgba(200,162,83,.30);transition:background .25s}
 .mlines .ay.bm{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:.42em;text-decoration-skip-ink:none}
 .ib.mplay.on{background:var(--gg);color:#2A1E06;border-color:transparent}
@@ -1838,11 +1840,12 @@ function hlAt(hl,s,a){for(let i=0;i<hl.length;i++){const h=hl[i];if(h[0]===s&&a>
 let LP=null,LPX=0,MCH=false;function musVars(){const m=document.querySelector('#app .mtg'),d=document.querySelector('#app .mdk'),v=document.querySelector('#app .musv');if(!m||!d||!v)return;const H=v.clientHeight||innerHeight,t=m.offsetHeight,b=d.offsetHeight;const sc=Math.max(.5,(H-t-b-6)/H);const R=document.documentElement.style;R.setProperty('--msc',sc.toFixed(4));R.setProperty('--mty',((t-b)/2).toFixed(1)+'px')}
 function musChrome(){musVars();MCH=!MCH;document.body.classList.toggle('musim',cur().v==='mus'&&!MCH)}
 
-function lpClear(){if(!LP)return;clearTimeout(LP.t);document.querySelectorAll('#app .mlines .ay.lpd').forEach(e=>e.classList.remove('lpd'));LP=null}
+function lpClear(){if(!LP)return;clearTimeout(LP.t);clearTimeout(LP.p);document.querySelectorAll('#app .mlines .ay.lpd,#app .mlines .ay.prs').forEach(e=>e.classList.remove('lpd','prs'));LP=null}
 document.addEventListener('pointerdown',ev=>{if(cur().v!=='mus'||(ev.pointerType==='mouse'&&ev.button))return;const e=ev.target.closest&&ev.target.closest('#app .mlines .ay[data-act=ayt]');if(!e)return;lpClear();
-  const s=e.dataset.s,a=e.dataset.a;LP={x:ev.clientX,y:ev.clientY,t:setTimeout(()=>{const r=cur();LPX=Date.now();try{navigator.vibrate&&navigator.vibrate(14)}catch(_){}
+  const s=e.dataset.s,a=e.dataset.a,all=()=>document.querySelectorAll('#app .mlines .ay[data-s="'+s+'"][data-a="'+a+'"]');LP={x:ev.clientX,y:ev.clientY,p:setTimeout(()=>{all().forEach(x=>x.classList.add('prs'))},110),t:setTimeout(()=>{const r=cur();LPX=Date.now();try{navigator.vibrate&&navigator.vibrate(14)}catch(_){}
     document.querySelectorAll('#app .mlines .ay[data-s="'+s+'"][data-a="'+a+'"]').forEach(x=>x.classList.add('lpd'));
     if(r.v==='mus'&&r.rw&&r.rw!=='hafs')rwSheet(+s,+a);else ayaSheet(+s,+a);setTimeout(lpClear,350)},520)}},true);
+document.addEventListener('contextmenu',ev=>{if(cur().v==='mus'&&ev.target.closest&&ev.target.closest('#app .mlines'))ev.preventDefault()},true);
 document.addEventListener('pointermove',ev=>{if(LP&&Math.hypot(ev.clientX-LP.x,ev.clientY-LP.y)>10)lpClear()},true);
 ['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,()=>{if(LP&&!LPX)lpClear();else if(LP&&Date.now()-LPX>400)lpClear()},true));
 document.addEventListener('contextmenu',ev=>{if(cur().v==='mus'&&ev.target.closest&&ev.target.closest('#app .mlines'))ev.preventDefault()});
@@ -4417,7 +4420,7 @@ let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();persist();qibStop()}else{if(hiddenAt&&Date.now()-hiddenAt>30000&&S.onb&&!SH&&cur().v==='home')render();hiddenAt=0}});
 window.addEventListener('pagehide',()=>{persist()});
 setInterval(()=>{if(S.onb&&cur().v==='home'&&!document.hidden&&!SH)render()},60000);
-const APPV=204;
+const APPV=205;
 async function updNow(){try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^maqati-v/.test(k)).map(k=>caches.delete(k)))}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}persist();location.replace(location.pathname+'?v='+APPV+'_'+Date.now())}
 function updBar(v){if(document.getElementById('updbar'))return;const d=document.createElement('div');d.id='updbar';d.className='updbar';d.innerHTML='<span>نسخة أحدث متاحة (v'+v+')</span><button data-act="upd">تحديث الآن</button>';document.body.appendChild(d)}
 function updCheck(){try{fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=/maqati-v(\d+)/.exec(x);if(m&&+m[1]>APPV)updBar(m[1])}).catch(()=>{})}catch(e){}}
