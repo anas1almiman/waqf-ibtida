@@ -2870,7 +2870,7 @@ function ayPlay(s,a,times){
   if(!navigator.onLine){toast('يحتاج الاستماع اتصالًا بالإنترنت.');return}
   if(!AY.el){AY.el=new Audio();AY.el.preload='auto';AY.el.addEventListener('ended',()=>ayEnd());AY.el.addEventListener('timeupdate',()=>{if(AY.k&&AY.end&&AY.el.currentTime>=AY.end)ayEnd()})}
   const rc=RC();const ctx=++AY.ctx;AY.k=key;AY.end=0;AY.st=0;AY.rep=wantRep;AY.left=times||1;
-  const el2=document.querySelector('#app .ay[data-s="'+s+'"][data-a="'+a+'"]');if(el2)el2.classList.add('cur');ayBtnSync();
+  document.querySelectorAll('#app .ay[data-s="'+s+'"][data-a="'+a+'"]').forEach(e=>e.classList.add('cur'));ayBtnSync();
   const fail=()=>{if(ctx===AY.ctx){ayStop();toast('تعذّر تشغيل الآية الآن، فأعد المحاولة بعد قليل.')}};
   if(rc[2]==='ea'){AY.el.muted=false;AY.el.src=eaUrl({s:s,a:a});const p=AY.el.play();if(p&&p.catch)p.catch(fail);return}
   AY.el.src=rc[3]+pad3(s)+'.mp3';AY.el.muted=true;const p=AY.el.play();if(p&&p.catch)p.catch(fail);
@@ -4417,7 +4417,7 @@ let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();persist();qibStop()}else{if(hiddenAt&&Date.now()-hiddenAt>30000&&S.onb&&!SH&&cur().v==='home')render();hiddenAt=0}});
 window.addEventListener('pagehide',()=>{persist()});
 setInterval(()=>{if(S.onb&&cur().v==='home'&&!document.hidden&&!SH)render()},60000);
-const APPV=203;
+const APPV=204;
 async function updNow(){try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^maqati-v/.test(k)).map(k=>caches.delete(k)))}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}persist();location.replace(location.pathname+'?v='+APPV+'_'+Date.now())}
 function updBar(v){if(document.getElementById('updbar'))return;const d=document.createElement('div');d.id='updbar';d.className='updbar';d.innerHTML='<span>نسخة أحدث متاحة (v'+v+')</span><button data-act="upd">تحديث الآن</button>';document.body.appendChild(d)}
 function updCheck(){try{fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=/maqati-v(\d+)/.exec(x);if(m&&+m[1]>APPV)updBar(m[1])}).catch(()=>{})}catch(e){}}
