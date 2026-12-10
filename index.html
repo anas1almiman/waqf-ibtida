@@ -91,6 +91,15 @@ svg{display:block}
 .locchip svg{width:16px;height:16px;flex:none}
 .hh-date{margin-top:14px;font-size:15px;color:#DCCFAE}
 .hh-next{margin-top:auto;padding-top:26px}
+.rsw{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:14px;padding:4px;border-radius:18px;background:rgba(0,0,0,.24);border:1px solid rgba(236,221,182,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.rsw button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:6px 2px 4px;border:0;border-radius:14px;background:none;color:#EDE3C8;font:13px/1.25 'Amiri',serif;text-align:center;transition:background .2s,color .2s}
+.rsw button svg{width:20px;height:20px;flex:none}
+.rsw button.on{background:linear-gradient(180deg,#EDD48E,#C9A24F);color:#2A1E06;font-weight:700;box-shadow:0 3px 10px -4px rgba(0,0,0,.5)}
+.rsw button:active{transform:scale(.96)}
+.kgsw{position:absolute;top:12px;left:14px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:5px 11px 3px;border-radius:999px;border:1px solid rgba(201,162,79,.55);background:rgba(255,250,235,.8);color:#0E4A3A;font:700 14px 'Amiri',serif}
+.kgw .kgsw svg{display:inline-block;width:16px;height:16px;aspect-ratio:auto}.kgsw i{font-style:normal;font-size:11px;color:#8A6A1E}
+.kgw.home .kgsw{top:calc(12px + var(--sat))}
+body.dark .kgsw{background:rgba(0,0,0,.35);color:#F2E3B0}
 .hh-next small{display:block;font-size:14.5px;color:#D7C38C}
 .hh-next b{display:block;font:700 44px/1.25 'Amiri',serif;color:#F3DFA8;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .hh-next span{font-size:16px;color:#EDE3C8}
@@ -2337,6 +2346,7 @@ function homeStrip(np){const W=isWird();const has=!!homeSpec();let rd=0;if(!W)RE
   x+=card('muthub',ICON.mut,'ضبط المتشابه',hasHz()?'متشابهات محفوظك':'قارن واختبر نفسك');
   x+='<button class="hcard" data-act="nav" data-v="record"><span class="hi hr">'+miniRing(pct)+'</span><span class="ht"><b>ختمتك</b><small>'+AR(pct,pct<10?1:0)+'٪ من المصحف</small></span></button>';
   return x+'</div></div>'}
+function roleSw(){return '<div class="rsw">'+ROLES.map(r=>'<button class="'+(S.role===r.k?'on':'')+'" data-act="rolesw" data-v="'+r.k+'">'+(ICON[r.ic]||'')+'<span>'+r.t+'</span></button>').join('')+'</div>'}
 function vHome(){
   if(S.role==='kids')return vKids({home:1});
   const np=nextPrayer();const t=S.loc?todayTimes(new Date()):null;const hj=hijri(new Date());
@@ -2344,7 +2354,7 @@ function vHome(){
   x+='<div class="hh-date">'+dateLine()+'</div>';
   if(isWird())x+='<div class="hh-next"><small>وِردك اليوم</small><b>الختمة</b><span>'+(S.wird.round>1?'الختمة '+AR(S.wird.round)+' · ':'')+'في '+AR(S.days)+' يومًا</span></div>';
   else x+='<div class="hh-next"><small>أقرب صلاة جهرية</small><b>'+PR[np.p].n+'</b><span>'+(np.t?clock(np.t)+' · '+until(np.t):'حدّد موقعك لتظهر المواقيت')+'</span>'+(planFor(np.day,np.p)?'<em class="hh-plan">في جدولك: '+planFor(np.day,np.p).title+'</em>':'')+'</div>';
-  x+='</header>';
+  x+=roleSw()+'</header>';
   {const W=homeWin(),tab=W.tab;if(tab){const dn=adDone(tab),n=ADK[tab].length;x+='<button class="adban" data-act="nav" data-v="adhkar"><span class="ai">'+(tab==='sabah'?ICON.sun||'☀':ICON.moon||'☾')+'</span><span class="at"><b>'+adTip()+'</b><small>'+(dn>=n?'أتممتَها اليوم، تقبّل الله':dn?'أنجزتَ '+AR(dn)+' من '+AR(n):'من الكتاب والسنة · ابدأ الآن')+'</small></span><span class="ac">'+ICON.back+'</span></button>';}}
   if(S.mark)x+='<button class="mkban" data-act="markgo"><span class="mi">'+ICBM+'</span><span class="mt"><b>ابدأ من حيث وقفتَ</b><small>سورة '+D.N[S.mark.s-1]+' · الآية '+AR(S.mark.a)+' · صفحة '+AR(D.PG[S.mark.s-1][S.mark.a-1])+'</small></span><span class="ac">'+ICON.back+'</span></button>';
   if(new Date().getDay()===5&&homeWin().kahf)x+='<div class="kahf"><div class="kh-top"><span class="kh-tag">يوم الجمعة</span><small>نحو ٣٠ دقيقة</small></div><div class="kh-main"><span class="kh-ic">'+(ICON.sun||'☀')+'</span><div><b>سورة الكهف</b><small>نور ما بين الجمعتين</small></div></div><p class="kh-h">«مَنْ قَرَأَ سُورَةَ الْكَهْفِ يَوْمَ الْجُمُعَةِ أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ»<small>رواه الحاكم والبيهقي، وصححه الألباني</small></p><div class="kh-b"><button class="kh-p" data-act="kahfplay">'+'استمع الآن'+'</button><button class="kh-r" data-act="kahfread">اقرأ</button></div></div>';
@@ -2600,7 +2610,7 @@ function kGarden(home){
   v+=tr.filter(o=>o.t.y>=170).map(tree).join('');
   if(nx&&KSL[n]){const t=KSL[n];v+='<g transform="translate('+t.x+' '+t.y+') scale('+t.sc+')"><g class="ksprout"><ellipse rx="7" ry="2" fill="#7A5A2E" opacity=".45"/><path d="M0 0v-8" stroke="#3E7D3A" stroke-width="1.7"/><path d="M0-6q-6-1-7-6q6 0 7 6z" fill="#5A9C4F"/><path d="M0-8q4-4 8-2q-3 5-8 2z" fill="#4C8D45"/></g></g>'}
   v+='</svg>';
-  return '<div class="kgw'+(home?' home':'')+'">'+v+'<div class="kgt"><b>'+(K.nm?'بستان '+esc(K.nm):'بستاني')+'</b><span>'+(n?plN(n,'شجرة واحدة','شجرتان','أشجار','شجرة','شجرة')+' من '+AR(KORD.length):'ازرع أول شجرة')+'</span></div></div>';
+  return '<div class="kgw'+(home?' home':'')+'">'+v+(home?'<button class="kgsw" data-act="pick" data-k="role">'+ICON.tree+'<span>الأطفال</span><i>▾</i></button>':'')+'<div class="kgt"><b>'+(K.nm?'بستان '+esc(K.nm):'بستاني')+'</b><span>'+(n?plN(n,'شجرة واحدة','شجرتان','أشجار','شجرة','شجرة')+' من '+AR(KORD.length):'ازرع أول شجرة')+'</span></div></div>';
 }
 /* -------- الواجهة الرئيسة -------- */
 function vKids(r){
@@ -4105,6 +4115,7 @@ document.addEventListener('click',ev=>{
   if(a!=='musmenu'&&document.body.classList.contains('mdopen'))document.body.classList.remove('mdopen');
   switch(a){
   case 'musmenu':document.body.classList.toggle('mdopen');break;
+  case 'rolesw':{if(v===S.role)break;applyPick('role',v);window.scrollTo(0,0);render();const R0=ROLES.find(x=>x.k===v);if(R0)toast(R0.t);break}
   case 'musmenux':break;
   case 'back':navBack();break;
   case 'tfretry':{[...IK.keys()].forEach(k=>{if(IK.get(k)===null)IK.delete(k)});if(SH==='taf')refreshSheet();break}
@@ -4435,7 +4446,7 @@ let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();persist();qibStop()}else{if(hiddenAt&&Date.now()-hiddenAt>30000&&S.onb&&!SH&&cur().v==='home')render();hiddenAt=0}});
 window.addEventListener('pagehide',()=>{persist()});
 setInterval(()=>{if(S.onb&&cur().v==='home'&&!document.hidden&&!SH)render()},60000);
-const APPV=206;
+const APPV=207;
 async function updNow(){try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^maqati-v/.test(k)).map(k=>caches.delete(k)))}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}persist();location.replace(location.pathname+'?v='+APPV+'_'+Date.now())}
 function updBar(v){if(document.getElementById('updbar'))return;const d=document.createElement('div');d.id='updbar';d.className='updbar';d.innerHTML='<span>نسخة أحدث متاحة (v'+v+')</span><button data-act="upd">تحديث الآن</button>';document.body.appendChild(d)}
 function updCheck(){try{fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=/maqati-v(\d+)/.exec(x);if(m&&+m[1]>APPV)updBar(m[1])}).catch(()=>{})}catch(e){}}
