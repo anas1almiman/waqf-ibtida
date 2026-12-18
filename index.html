@@ -978,6 +978,7 @@ body.musmode .mtg .bar{grid-template-columns:auto minmax(0,1fr) auto;gap:4px;pos
 body.musmode .mdk{bottom:0;border-top:1px solid var(--line);padding:8px 16px calc(8px + var(--sab))}
 body.musim .mtg{transform:translateY(-104%);opacity:0;pointer-events:none}
 body.musim .mdk{transform:translateY(104%);opacity:0;pointer-events:none}
+.pksel{display:block;width:100%;margin:4px 0 6px;padding:8px 10px;border-radius:12px;border:1px solid rgba(201,162,79,.5);background:var(--card);color:var(--ink);font:16px 'Amiri',serif}
 .mret{position:fixed;z-index:21;left:16px;bottom:calc(var(--sab) + 84px);display:flex;align-items:center;gap:6px;padding:8px 14px 6px;border-radius:999px;border:1px solid rgba(201,162,79,.6);background:var(--barbg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--gold);font:700 18px 'Amiri',serif;box-shadow:0 8px 22px -10px rgba(0,0,0,.55);transition:bottom .45s cubic-bezier(.22,1,.36,1)}
 .mret.hi{bottom:calc(var(--sab) + 146px)}
 body.musim .mret{bottom:calc(var(--sab) + 16px)}
@@ -1685,9 +1686,12 @@ function allowed(p,sg){
 }
 const stAbs=i=>!D.P[i][8];
 function pool(p){const ok=sg=>avail(sg)&&allowed(p,sg);let a=SEGS[p].filter(ok);if(a.length<6)a=a.concat(SOFT[p].filter(ok));return a.concat(LATE[p].filter(sg=>ok(sg)&&restDone(sg[1])))}
+/* الركعة الثانية إمّا تصل الأولى تمامًا أو تبعد عنها صفحةً فأكثر، فلا فجوة صغيرة بينهما */
+function nearGap(A,B){return B[0]>A[1]+1&&D.P[B[0]][0]===D.P[A[1]][0]&&segLines(A[1]+1,B[0]-1)<15}
 function pickB(A,L,p){
   if(p&&S.bmode==='next'){const n=A[1]+1;if(n<NP&&D.P[n][0]===D.P[A[1]][0]&&stAbs(n)&&!L.some(B=>B[0]===n)){const c=(SOFT[p]||[]).filter(B=>B[0]===n&&B[0]>A[1]&&avail(B)&&allowed(p,B)&&segLines(B[0],B[1])<=18);if(c.length)return rand(c)}}
-  let later=L.filter(B=>B[0]>A[1]&&(stAbs(B[0])||B[0]===A[1]+1));if(!later.length)return null;
+  if(p&&S.bmode==='next'){const n=A[1]+1;if(n<NP&&D.P[n][0]===D.P[A[1]][0]&&!L.some(B=>B[0]===n)){const g=RANGES[rgK()][p],s0=D.P[n][0];let best=null;for(let y=n;y<=SLAST[s0];y++){if(!pkOkEnd(y))continue;const ln=segLines(n,y);if(ln>g[2])break;if(avail([n,y])&&allowed(p,[n,y])){best=[n,y];if(ln>=Math.max(1,g[1]*.7))break}else break}if(best)return best}}
+  let later=L.filter(B=>B[0]>A[1]&&(stAbs(B[0])||B[0]===A[1]+1)&&!nearGap(A,B));if(!later.length)return null;
   if(S.bmode==='other'){later=later.filter(B=>D.P[B[0]][0]>D.P[A[1]][0]);return later.length?rand(later):null}
   if(S.bmode==='next'){const nx=later.filter(B=>B[0]===A[1]+1&&D.P[B[0]][0]===D.P[A[1]][0]);if(nx.length)return rand(nx);const f=Math.min.apply(null,later.map(B=>B[0]));return rand(later.filter(B=>B[0]===f))}
   return rand(later);
@@ -1811,9 +1815,14 @@ function pkFirstEnd(i){const s=D.P[i][0];for(let x=i;x<=SLAST[s];x++)if(pkOkEnd(
 function pkLines(i,j){const p=D.P[i],q=D.P[j];return lines(p[0],p[1],q[2])}
 function pkCap(){return RANGES[rgK()].fajr[3]}
 function pkPrayer(n){const g=RANGES[rgK()];return n<=g.maghrib[2]?'maghrib':n<=g.isha[2]?'isha':n<=g.fajr[3]?'fajr':null}
+function pkFollow(r){const nb=pkAfter(r.A);const ob=r.B;if(ob&&D.P[ob.j][0]===D.P[nb.i][0]&&ob.j>=nb.i&&pkOkEnd(ob.j)&&pkLines(nb.i,ob.j)<=pkCap())nb.j=ob.j;else pkGrow(nb,r.p,1);nb.auto=true;r.B=nb}
+function pkTarget(p,k){const g=RANGES[rgK()][p]||RANGES[rgK()].isha;return k?Math.max(g[0],Math.round(g[1]*.8)):g[1]}
+function pkGrow(R,p,k){const s=D.P[R.i][0];while(true){let y=R.j+1;while(y<=SLAST[s]&&!pkOkEnd(y))y++;if(y>SLAST[s]||pkLines(R.i,y)>pkCap()||pkLines(R.i,R.j)>=pkTarget(p,k))break;if(pkLines(R.i,y)>RANGES[rgK()][p][3])break;R.j=y}return R}
+function pkFromAyah(s,a){pryInit(s,a,0);const i=PRY.i,p=nextPrayer().p;const A=pkGrow({i:i,j:pkFirstEnd(i)},p,0);const B=pkGrow(pkAfter(A),p,1);B.auto=true;navPush({v:'pick',p:p,A:A,B:B});if(D.P[i][1]!==a)setTimeout(()=>toast('يبدأ المقطع من الآية '+AR(D.P[i][1])+' لتعلّق الآية '+AR(a)+' بما قبلها.'),350)}
 function pkFrom(s){const i=SFIRST[s];return {i:i,j:pkFirstEnd(i)}}
 function pkAfter(A){const s=D.P[A.j][0];let i=A.j+1;if(i>=NP)i=0;if(D.P[i][0]!==s){i=SFIRST[s<114?s+1:1]}while(!(i===SFIRST[D.P[i][0]]||endOK(i-1))&&i<SLAST[D.P[i][0]])i++;return {i:i,j:pkFirstEnd(i),auto:true}}
 function pkScale(n){const g=RANGES[rgK()];const cur=pkPrayer(n);const ln=v=>AR(v)+(v<=10?' أسطر':' سطرًا');return '<div class="tscale pks">'+[['maghrib',g.maghrib[2]],['isha',g.isha[2]],['fajr',g.fajr[3]]].map(([p,v])=>'<span class="'+(cur===p?'on':'')+'"><b>'+PR[p].n+'</b> حتى '+ln(v)+'</span>').join('')+'</div>'}
+function pkStarts(k,s,rr){const o=[];for(let x=SFIRST[s];x<=SLAST[s];x++){if(k===1&&rr&&rr.A&&D.P[rr.A.j][0]===s&&x<=rr.A.j)continue;if(pkOkStart(x,k,rr))o.push(x)}return o}
 function pkCard(k,R){
   const i=R.i,j=R.j,s=D.P[i][0];const n=pkLines(i,j);const pr=pkPrayer(n);
   let canLess=false;for(let x=j-1;x>=i;x--)if(pkOkEnd(x)){canLess=true;break}
@@ -1822,7 +1831,7 @@ function pkCard(k,R){
   const rr=cur();let canEarly=false;for(let x=i-1;x>=SFIRST[s];x--)if(pkOkStart(x,k,rr)){canEarly=true;break}
   let canLate=false;for(let x=i+1;x<=SLAST[s];x++)if(pkOkStart(x,k,rr)){canLate=true;break}
   return '<div class="card accent pkc"><div class="cardtop"><span class="rk">'+(k?'الركعة الثانية':'الركعة الأولى')+'</span><button class="pksur" data-act="pksurah" data-k="'+k+'">سورة '+D.N[s-1]+' '+ICON.back+'</button></div>'
-   +'<div class="pkrow"><div class="pkl">الابتداء</div><div class="q">'+firstW(i)+' …</div><div class="pkbtns"><button class="chipb plain" data-act="pkst" data-k="'+k+'" data-d="-1"'+(canEarly?'':' disabled')+'>ابتداء أسبق</button><button class="chipb plain" data-act="pkst" data-k="'+k+'" data-d="1"'+(canLate?'':' disabled')+'>ابتداء لاحق</button></div></div>'
+   +'<div class="pkrow"><div class="pkl">الابتداء</div><select class="pksel" data-k="'+k+'" aria-label="اختر آية الابتداء">'+pkStarts(k,s,rr).map(x=>'<option value="'+x+'"'+(x===i?' selected':'')+'>الآية '+AR(D.P[x][1])+' · '+esc(firstW(x,4))+'</option>').join('')+'</select><div class="q">'+firstW(i)+' …</div><div class="pkbtns"><button class="chipb plain" data-act="pkst" data-k="'+k+'" data-d="-1"'+(canEarly?'':' disabled')+'>ابتداء أسبق</button><button class="chipb plain" data-act="pkst" data-k="'+k+'" data-d="1"'+(canLate?'':' disabled')+'>ابتداء لاحق</button></div></div>'
    +'<div class="pkrow"><div class="pkl">الوقف</div><div class="q q2">… '+lastW(j)+'</div><div class="pkbtns"><button class="chipb plain" data-act="pken" data-k="'+k+'" data-d="-1"'+(canLess?'':' disabled')+'>− أقل</button><button class="chipb'+(canMore?'':' plain')+'" data-act="pken" data-k="'+k+'" data-d="1"'+(canMore?'':' disabled')+'>+ أكثر</button></div></div>'
    +'<div class="pkfit'+(pr?'':' over')+'"><span>'+ayRange(i,j)+'، '+AR(n)+(n<=10?' أسطر':' سطرًا')+'</span><b>'+(pr?'أصبح مقدارها يناسب صلاة '+PR[pr].n:'أطول من مقدار صلاة الفجر')+'</b></div>'+pkScale(n)+'</div>';
 }
@@ -2706,6 +2715,7 @@ function kPlant(s){const K=KK();const p=K.p[s]||(K.p[s]={m:0,t:0});p.m|=8;p.t=Da
   if(n){const st=history.state;if(st&&st.d===STACK.length)history.go(-n);else{STACK.length-=n;show(-1,0)}}else render();
   setTimeout(()=>kCele(s),380);setTimeout(()=>{KJUST=0},2600)}
 function kCele(s){const o=document.createElement('div');o.className='kcele';o.innerHTML='<div class="kc-in"><svg viewBox="-30 -60 60 66">'+kTree({x:0,y:0,sc:1.25},kTp(s),'kgrow')+'</svg><b>ما شاء الله تبارك الله!</b><span>زُرعت في بستانك شجرة '+KU(s).nm+'</span></div>'+Array.from({length:14},(_,i)=>'<i style="--l:'+(5+i*6.7)+'%;--d:'+(i%5)*.18+'s"></i>').join('');document.body.appendChild(o);o.addEventListener('click',()=>o.remove());setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),500)},3200)}
+document.addEventListener('change',ev=>{const el=ev.target;if(!el||!el.classList||!el.classList.contains('pksel'))return;const r=cur();if(r.v!=='pick')return;const k=+el.dataset.k,x=+el.value,R=k?r.B:r.A;if(!R)return;const cont=!k&&r.B&&(r.B.auto||r.B.i===r.A.j+1);R.i=x;R.j=pkFirstEnd(x);while(true){let y=R.j+1;const s=D.P[x][0];while(y<=SLAST[s]&&!pkOkEnd(y))y++;if(y>SLAST[s]||pkLines(R.i,y)>pkCap()||pkLines(R.i,R.j)>=pkTarget(r.p,k))break;R.j=y}if(k)R.auto=false;if(cont||(!k&&r.B&&D.P[r.B.i][0]===D.P[r.A.j][0]&&r.B.i<=r.A.j))pkFollow(r);const yy=window.scrollY;render();window.scrollTo(0,yy)});
 document.addEventListener('change',ev=>{const el=ev.target;if(el&&el.id==='kname'){KK().nm=el.value.trim().slice(0,24);save();render()}});
 
 /* ---- الأذكار: صباح ومساء من الكتاب والسنة ---- */
@@ -4236,7 +4246,7 @@ document.addEventListener('click',ev=>{
   case 'qirz':{b.classList.toggle('z');if(b.classList.contains('z'))b.scrollLeft=-(b.scrollWidth-b.clientWidth)/2;break}
   case 'qscan':qscanSheet(+b.dataset.pg||1);break;
   case 'musopen':musOpen({});break;
-  case 'aypray':pryOpen(+b.dataset.s,+b.dataset.a);break;
+  case 'aypray':{closeSheet();pkFromAyah(+b.dataset.s,+b.dataset.a);break}
   case 'prym':{if(!PRY)break;pryInit(PRY.s,PRY.a,+b.dataset.m);refreshSheet();break}
   case 'prys':{if(!PRY)break;PRY.k=Math.max(0,Math.min(PRY.E.length-1,PRY.k+ +b.dataset.d));refreshSheet();break}
   case 'pryshow':{if(!PRY)break;const R=PRY;closeSheet();openReader({mode:'view',title:'المقطع المقترح للصلاة',blocks:[{label:'المقطع',i:R.i,j:R.E[R.k]}]});break}
@@ -4312,8 +4322,8 @@ document.addEventListener('click',ev=>{
   case 'pksurah':pkSurahSheet(+k);break;
   case 'pkfq':{const r=cur();if(r.v!=='pick')break;const F=pkFrom(105),Q=pkFrom(106);if(v==='both'){r.A=F;r.B=Q;r.B.auto=false}else{r.A=v==='fil'?F:Q;r.B=pkAfter(r.A)}closeSheet();render();break}
   case 'pks':{const r=cur();if(r.v!=='pick')break;const sN=+v;if((sN===105||sN===106)&&+k===0&&!r.fqd){closeSheet();setTimeout(()=>openSheet(shead('الفيل وقريش')+'<p class="meta" style="margin:0 0 10px;line-height:1.9">عدّ بعض العلماء الفيل وقريش سورة واحدة، منهم أُبيّ بن كعب، وقالوا إن «لإيلاف» متعلقة بما قبلها (البغوي والقرطبي). وهما سورتان منفصلتان في المصحف العثماني، وهذا اقتراح للتدبر وليس حكمًا.</p><button class="card go" data-act="pkfq" data-v="both"><span><b>الفيل في الركعة الأولى وقريش في الثانية</b></span></button><button class="card go" data-act="pkfq" data-v="fil"><span><b>سورة الفيل فقط</b></span></button><button class="card go" data-act="pkfq" data-v="qur"><span><b>سورة قريش فقط</b></span></button>','pkfq'),300);break}
-const R=pkFrom(sN);if(+k===0){r.A=R;if(!r.B||r.B.auto)r.B=pkAfter(R)}else{let R2=R;if(r.A&&D.P[r.A.j][0]===sN&&r.A.j<SLAST[sN])R2=pkAfter(r.A);R2.auto=false;r.B=R2}closeSheet();render();break}
-  case 'pkst':case 'pken':{const r=cur();if(r.v!=='pick')break;const isA=+k===0;const R=isA?r.A:r.B;if(!R)break;if(!isA)R.auto=false;if(pkMove(R,a==='pkst'?'st':'en',+b.dataset.d,+k)){if(isA&&r.B&&!r.B.auto&&!stAbs(r.B.i)&&r.B.i!==r.A.j+1)r.B=pkAfter(r.A);if(isA&&r.B&&r.B.auto)r.B=pkAfter(r.A);if(isA&&r.B&&D.P[r.B.i][0]===D.P[r.A.j][0]&&r.B.i<=r.A.j){const au=r.B.auto;r.B=pkAfter(r.A);r.B.auto=au}const y=window.scrollY;render();window.scrollTo(0,y)}break}
+const R=pkFrom(sN);if(+k===0){pkGrow(R,r.p,0);r.A=R;if(!r.B||r.B.auto){r.B=pkGrow(pkAfter(R),r.p,1);r.B.auto=true}}else{let R2=R;if(r.A&&D.P[r.A.j][0]===sN&&r.A.j<SLAST[sN])R2=pkAfter(r.A);R2.auto=false;r.B=R2}closeSheet();render();break}
+  case 'pkst':case 'pken':{const r=cur();if(r.v!=='pick')break;const isA=+k===0;const R=isA?r.A:r.B;if(!R)break;if(!isA)R.auto=false;const cont=isA&&r.B&&(r.B.auto||r.B.i===r.A.j+1);if(pkMove(R,a==='pkst'?'st':'en',+b.dataset.d,+k)){if(cont)pkFollow(r);else if(isA&&r.B&&((!stAbs(r.B.i)&&r.B.i!==r.A.j+1)||(D.P[r.B.i][0]===D.P[r.A.j][0]&&r.B.i<=r.A.j)))pkFollow(r);const y=window.scrollY;render();window.scrollTo(0,y)}break}
   case 'pkread':{const r=cur();if(r.v!=='pick'||!r.A)break;openReader({mode:'view',title:'صلاة '+PR[r.p].n,blocks:[{label:'الركعة الأولى',i:r.A.i,j:r.A.j},{label:'الركعة الثانية',i:r.B.i,j:r.B.j}]});break}
   case 'pkok':{const r=cur();if(r.v!=='pick'||!r.A)break;S.sug[r.p]={a:[r.A.i,r.A.j],b:[r.B.i,r.B.j],custom:'pick'};if(S.last&&S.last.p===r.p)S.last.nx=true;save();navBack();toast('اعتُمدت المقاطع لصلاة '+PR[r.p].n+'.');break}
   case 'another':{const c=S.sug[prayer];const n=suggest(prayer,c&&c.a);if(n){S.sug[prayer]=n;save();show(1,0)}else toast('لا يوجد اقتراح آخر متاح.');break}
@@ -4452,7 +4462,7 @@ let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();persist();qibStop()}else{if(hiddenAt&&Date.now()-hiddenAt>30000&&S.onb&&!SH&&cur().v==='home')render();hiddenAt=0}});
 window.addEventListener('pagehide',()=>{persist()});
 setInterval(()=>{if(S.onb&&cur().v==='home'&&!document.hidden&&!SH)render()},60000);
-const APPV=208;
+const APPV=209;
 async function updNow(){try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^maqati-v/.test(k)).map(k=>caches.delete(k)))}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}persist();location.replace(location.pathname+'?v='+APPV+'_'+Date.now())}
 function updBar(v){if(document.getElementById('updbar'))return;const d=document.createElement('div');d.id='updbar';d.className='updbar';d.innerHTML='<span>نسخة أحدث متاحة (v'+v+')</span><button data-act="upd">تحديث الآن</button>';document.body.appendChild(d)}
 function updCheck(){try{fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=/maqati-v(\d+)/.exec(x);if(m&&+m[1]>APPV)updBar(m[1])}).catch(()=>{})}catch(e){}}
