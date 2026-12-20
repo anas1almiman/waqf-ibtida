@@ -3111,7 +3111,7 @@ async function qtDraw(q){
   if(x.measureText(QL[last]).width+mr*2+18>maxW){const ws=QL[last].split(' ');if(ws.length>1){const w=ws.pop();QL[last]=ws.join(' ');QL.push(w)}}
   let TL=[];const tfs=37,tl=Math.round(tfs*1.9);
   if(q.taf&&q.tf){x.font=tfs+'px Amiri,serif';TL=wrap(q.tf,maxW)}
-  const bnH=150,qTop=P+bnH+70,tTop=qTop+QL.length*ql+(TL.length?40:0),tH=TL.length?(80+TL.length*tl):0,H=Math.round(tTop+tH+230);
+  const bnH=150,qTop=P+bnH+70,tTop=qTop+QL.length*ql+(TL.length?40:0),tH=TL.length?(80+TL.length*tl):0,H=Math.round(tTop+tH+222);
   c.width=W;c.height=H;x.direction='rtl';
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,T.b1);g.addColorStop(1,T.b2);x.fillStyle=g;x.fillRect(0,0,W,H);
   x.save();x.strokeStyle=T.pat;x.lineWidth=1.6;for(let yy=60;yy<H;yy+=120)for(let xx=(yy/120)%2?60:120;xx<W;xx+=120){qtStar(x,xx,yy,26);x.stroke()}x.restore();
@@ -3128,8 +3128,7 @@ async function qtDraw(q){
   if(TL.length){let y=tTop+20;x.strokeStyle=T.ln;x.lineWidth=1.5;x.beginPath();x.moveTo(P,y);x.lineTo(cx-150,y);x.moveTo(cx+150,y);x.lineTo(W-P,y);x.stroke();x.fillStyle=T.gold;x.font='700 34px Amiri,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('التفسير الميسر',cx,y+2);
     x.fillStyle=T.mut;x.font=tfs+'px Amiri,serif';x.textAlign='right';x.textBaseline='alphabetic';y+=60;TL.forEach((L,i)=>x.fillText(L,W-P,y+i*tl+tfs*.4))}
   // الشعار
-  const ly=H-200,ls=104;if(logo){x.save();qtRR(x,cx-ls/2,ly,ls,ls,24);x.clip();x.drawImage(logo,cx-ls/2,ly,ls,ls);x.restore();x.strokeStyle=T.ln;x.lineWidth=1.5;qtRR(x,cx-ls/2,ly,ls,ls,24);x.stroke()}
-  x.fillStyle=T.mut;x.font='30px Amiri,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('تطبيق '+APP,cx,ly+ls+36);
+  const ly=H-188,ls=104;if(logo){x.save();qtRR(x,cx-ls/2,ly,ls,ls,24);x.clip();x.drawImage(logo,cx-ls/2,ly,ls,ls);x.restore();x.strokeStyle=T.ln;x.lineWidth=1.5;qtRR(x,cx-ls/2,ly,ls,ls,24);x.stroke()}
   return c}
 function qtHTML(){const q=QTS;return shead('اقتباس الآية')+'<div class="tsseg qtseg"><button class="'+(q.taf?'':'on')+'" data-act="qtopt" data-k="taf" data-v="0">الآية</button><button class="'+(q.taf?'on':'')+'" data-act="qtopt" data-k="taf" data-v="1">الآية مع التفسير</button></div><div class="tsseg qtseg"><button class="'+(q.th==='light'?'on':'')+'" data-act="qtopt" data-k="th" data-v="light">فاتح</button><button class="'+(q.th==='dark'?'on':'')+'" data-act="qtopt" data-k="th" data-v="dark">داكن</button></div><div class="qtprev" id="qtprev">'+(q.url?'<img src="'+q.url+'" alt="اقتباس الآية">':'<i class="tspin"></i>')+'</div><button class="btn goldb" data-act="qtshare"'+(q.file?'':' disabled')+'>'+IC2.share+'مشاركة الصورة</button><button class="btn outline" data-act="qttext">مشاركة كنص</button>'}
 function qtRender(){const q=QTS;if(!q)return;const tok=q.tok=(q.tok||0)+1;q.file=null;q.url=null;if(SH==='qt')refreshSheet();
@@ -4511,7 +4510,7 @@ let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();persist();qibStop()}else{if(hiddenAt&&Date.now()-hiddenAt>30000&&S.onb&&!SH&&cur().v==='home')render();hiddenAt=0}});
 window.addEventListener('pagehide',()=>{persist()});
 setInterval(()=>{if(S.onb&&cur().v==='home'&&!document.hidden&&!SH)render()},60000);
-const APPV=210;
+const APPV=211;
 async function updNow(){try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^maqati-v/.test(k)).map(k=>caches.delete(k)))}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}persist();location.replace(location.pathname+'?v='+APPV+'_'+Date.now())}
 function updBar(v){if(document.getElementById('updbar'))return;const d=document.createElement('div');d.id='updbar';d.className='updbar';d.innerHTML='<span>نسخة أحدث متاحة (v'+v+')</span><button data-act="upd">تحديث الآن</button>';document.body.appendChild(d)}
 function updCheck(){try{fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=/maqati-v(\d+)/.exec(x);if(m&&+m[1]>APPV)updBar(m[1])}).catch(()=>{})}catch(e){}}
