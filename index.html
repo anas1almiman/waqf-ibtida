@@ -982,7 +982,7 @@ body.musim .mdk{transform:translateY(104%);opacity:0;pointer-events:none}
 .qtseg{margin-bottom:8px}.qtprev{margin:8px 0 12px;border-radius:16px;overflow:hidden;min-height:180px;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line)}.qtprev img{display:block;width:100%;height:auto}
 .mret{position:fixed;z-index:21;left:16px;bottom:calc(var(--sab) + 84px);display:flex;align-items:center;gap:6px;padding:8px 14px 6px;border-radius:999px;border:1px solid rgba(201,162,79,.6);background:var(--barbg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--gold);font:700 18px 'Amiri',serif;box-shadow:0 8px 22px -10px rgba(0,0,0,.55);transition:bottom .45s cubic-bezier(.22,1,.36,1)}
 .mret.hi{bottom:calc(var(--sab) + 146px)}
-body.musim .mret{bottom:calc(var(--sab) + 16px)}
+body.musim .mret{bottom:calc(var(--sab) + 6px);height:30px;padding:0 12px;gap:5px;left:12px;font-size:16px;line-height:1}body.musim .mret svg{width:16px;height:16px}
 .mret svg{width:20px;height:20px}.mret:active{transform:scale(.95)}
 body.musmode .musv{height:calc(100vh - var(--sat) - var(--sab));height:calc(100dvh - var(--sat) - var(--sab));min-height:0;margin:0 -16px;padding-top:var(--sat)}
 body.musmode .mpage{margin:0;border-radius:0;padding:6px 14px 4px;transform-origin:50% 50%;transition:transform .5s cubic-bezier(.22,1,.36,1)}
@@ -4522,7 +4522,7 @@ let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();persist();qibStop()}else{if(hiddenAt&&Date.now()-hiddenAt>30000&&S.onb&&!SH&&cur().v==='home')render();hiddenAt=0}});
 window.addEventListener('pagehide',()=>{persist()});
 setInterval(()=>{if(S.onb&&cur().v==='home'&&!document.hidden&&!SH)render()},60000);
-const APPV=212;
+const APPV=213;
 async function updNow(){try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^maqati-v/.test(k)).map(k=>caches.delete(k)))}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}persist();location.replace(location.pathname+'?v='+APPV+'_'+Date.now())}
 function updBar(v){if(document.getElementById('updbar'))return;const d=document.createElement('div');d.id='updbar';d.className='updbar';d.innerHTML='<span>نسخة أحدث متاحة (v'+v+')</span><button data-act="upd">تحديث الآن</button>';document.body.appendChild(d)}
 function updCheck(){try{fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=/maqati-v(\d+)/.exec(x);if(m&&+m[1]>APPV)updBar(m[1])}).catch(()=>{})}catch(e){}}
